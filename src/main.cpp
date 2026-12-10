@@ -12,6 +12,7 @@ public:
     int completionTime;
     int turnaroundTime;
     int waitingTime;
+    int responseTime;
 };
 
 struct Slot {
@@ -167,9 +168,20 @@ void mlfq(vector<Process>& p, vector<Slot>& gantt) {
     }
 }
 
+// Response time = first time the process gets the CPU - arrival time.
+int responseTimeOf(const Process& p, const vector<Slot>& gantt) {
+    for (const auto& s : gantt) {
+        if (s.pid == p.pid) {
+            return s.start - p.arrivalTime;
+        }
+    }
+    return 0;
+}
+
 void displayResults(vector<Process>& p, vector<Slot>& gantt) {
     double totalWT = 0;
     double totalTAT = 0;
+    double totalRT = 0;
 
     cout << "\nGantt Chart:\n";
 
@@ -195,28 +207,35 @@ void displayResults(vector<Process>& p, vector<Slot>& gantt) {
         return a.pid < b.pid;
     });
 
-    cout << "\n\nProcess\tAT\tBT\tCT\tTAT\tWT\n";
+    cout << "\n\nProcess\tAT\tBT\tCT\tTAT\tWT\tRT\n";
 
     for (auto& x : p) {
         x.turnaroundTime = x.completionTime - x.arrivalTime;
         x.waitingTime = x.turnaroundTime - x.burstTime;
 
+        x.responseTime = responseTimeOf(x, gantt);
+
         totalWT += x.waitingTime;
         totalTAT += x.turnaroundTime;
+        totalRT += x.responseTime;
 
         cout << "P" << x.pid << "\t"
              << x.arrivalTime << "\t"
              << x.burstTime << "\t"
              << x.completionTime << "\t"
              << x.turnaroundTime << "\t"
-             << x.waitingTime << endl;
+             << x.waitingTime << "\t"
+             << x.responseTime << endl;
     }
 
     cout << "\nAverage Waiting Time: "
          << totalWT / p.size();
 
     cout << "\nAverage Turnaround Time: "
-         << totalTAT / p.size() << endl;
+         << totalTAT / p.size();
+
+    cout << "\nAverage Response Time: "
+         << totalRT / p.size() << endl;
 }
 
 int main() {
