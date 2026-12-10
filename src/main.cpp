@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <vector>
 #include <algorithm>
@@ -11,7 +12,17 @@ public:
     int completionTime;
     int turnaroundTime;
     int waitingTime;
+    int startTime;
+    int responseTime;
 };
+
+// Calculates turnaround, waiting and response time for one process.
+// startTime and completionTime must be set first.
+void calculateMetrics(Process &p) {
+    p.turnaroundTime = p.completionTime - p.arrivalTime;
+    p.waitingTime = p.turnaroundTime - p.burstTime;
+    p.responseTime = p.startTime - p.arrivalTime;
+}
 
 int main() {
     int n;
@@ -48,6 +59,7 @@ int main() {
     int currentTime = 0;
     int totalWaitingTime = 0;
     int totalTurnaroundTime = 0;
+    int totalResponseTime = 0;
 
     cout << "\nFCFS Scheduling Results\n";
 
@@ -60,17 +72,15 @@ int main() {
 
         cout << "| P" << processes[i].pid << " ";
 
+        processes[i].startTime = currentTime;
         currentTime += processes[i].burstTime;
 
         processes[i].completionTime = currentTime;
-        processes[i].turnaroundTime =
-            processes[i].completionTime - processes[i].arrivalTime;
-
-        processes[i].waitingTime =
-            processes[i].turnaroundTime - processes[i].burstTime;
+        calculateMetrics(processes[i]);
 
         totalWaitingTime += processes[i].waitingTime;
         totalTurnaroundTime += processes[i].turnaroundTime;
+        totalResponseTime += processes[i].responseTime;
     }
 
     cout << "|\n";
@@ -88,7 +98,7 @@ int main() {
         cout << "    " << currentTime;
     }
 
-    cout << "\n\nProcess\tAT\tBT\tCT\tTAT\tWT\n";
+    cout << "\n\nProcess\tAT\tBT\tCT\tTAT\tWT\tRT\n";
 
     for (int i = 0; i < n; i++) {
         cout << "P" << processes[i].pid << "\t"
@@ -96,14 +106,18 @@ int main() {
              << processes[i].burstTime << "\t"
              << processes[i].completionTime << "\t"
              << processes[i].turnaroundTime << "\t"
-             << processes[i].waitingTime << endl;
+             << processes[i].waitingTime << "\t"
+             << processes[i].responseTime << endl;
     }
 
     cout << "\nAverage Waiting Time: "
          << (float)totalWaitingTime / n;
 
     cout << "\nAverage Turnaround Time: "
-         << (float)totalTurnaroundTime / n << endl;
+         << (float)totalTurnaroundTime / n;
+
+    cout << "\nAverage Response Time: "
+         << (float)totalResponseTime / n << endl;
 
     return 0;
 }
