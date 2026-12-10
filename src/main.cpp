@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
+#include <deque>
 using namespace std;
 
 class Process {
@@ -13,97 +14,286 @@ public:
     int waitingTime;
 };
 
-int main() {
-    int n;
+struct Slot {
+    int pid;
+    int start;
+    int end;
+};
 
-    cout << "Enter number of processes: ";
-    cin >> n;
-
-    if (n <= 0) {
-        cout << "Invalid number of processes!" << endl;
-        return 1;
-    }
-
-    vector<Process> processes(n);
-
-    for (int i = 0; i < n; i++) {
-        processes[i].pid = i + 1;
-
-        cout << "\nEnter arrival time for Process " << i + 1 << ": ";
-        cin >> processes[i].arrivalTime;
-
-        cout << "Enter burst time for Process " << i + 1 << ": ";
-        cin >> processes[i].burstTime;
-
-        if (processes[i].arrivalTime < 0 || processes[i].burstTime <= 0) {
-            cout << "Invalid process details!" << endl;
-            return 1;
-        }
-    }
-
-    sort(processes.begin(), processes.end(), [](Process a, Process b) {
+void fcfs(vector<Process>& p, vector<Slot>& gantt) {
+    stable_sort(p.begin(), p.end(), [](Process a, Process b) {
         return a.arrivalTime < b.arrivalTime;
     });
 
-    int currentTime = 0;
-    int totalWaitingTime = 0;
-    int totalTurnaroundTime = 0;
+    int time = 0;
 
-    cout << "\nFCFS Scheduling Results\n";
+    for (auto& x : p) {
+        if (time < x.arrivalTime) {
+            gantt.push_back({0, time, x.arrivalTime});
+            time = x.arrivalTime;
+        }
+
+        gantt.push_back({x.pid, time, time + x.burstTime});
+        time += x.burstTime;
+        x.completionTime = time;
+    }
+}
+
+void sjf(vector<Process>& p, vector<Slot>& gantt) {
+    int n = p.size();
+    vector<bool> done(n, false);
+    int time = 0;
+    int completed = 0;
+
+    while (completed < n) {
+        int selected = -1;
+
+        for (int i = 0; i < n; i++) {
+            if (!done[i] && p[i].arrivalTime <= time) {
+                if (selected == -1 ||
+                    p[i].burstTime < p[selected].burstTime ||
+                    (p[i].burstTime == p[selected].burstTime &&
+                     p[i].arrivalTime < p[selected].arrivalTime)) {
+                    selected = i;
+                }
+            }
+        }
+
+        if (selected == -1) {
+            int next = -1;
+
+            for (int i = 0; i < n; i++) {
+                if (!done[i] &&
+                    (next == -1 || p[i].arrivalTime < next)) {
+                    next = p[i].arrivalTime;
+                }
+            }
+
+            gantt.push_back({0, time, next});
+            time = next;
+            continue;
+        }
+
+        int start = time;
+        time += p[selected].burstTime;
+
+        gantt.push_back({p[selected].pid, start, time});
+
+        p[selected].completionTime = time;
+        done[selected] = true;
+        completed++;
+    }
+}
+
+void mlfq(vector<Process>& p, vector<Slot>& gantt) {
+    int n = p.size();
+
+    stable_sort(p.begin(), p.end(), [](Process a, Process b) {
+        return a.arrivalTime < b.arrivalTime;
+    });
+
+    deque<int> q[3];
+    vector<int> remaining(n);
+    vector<int> used(n, 0);
+
+    int quantum[3] = {2, 4, 0};
+
+    for (int i = 0; i < n; i++) {
+        remaining[i] = p[i].burstTime;
+    }
+
+    int time = 0;
+    int completed = 0;
+    int next = 0;
+
+    while (completed < n) {
+
+        while (next < n && p[next].arrivalTime <= time) {
+            q[0].push_back(next);
+            next++;
+        }
+
+        int level = -1;
+
+        for (int i = 0; i < 3; i++) {
+            if (!q[i].empty()) {
+                level = i;
+                break;
+            }
+        }
+
+        if (level == -1) {
+            gantt.push_back({0, time, p[next].arrivalTime});
+            time = p[next].arrivalTime;
+            continue;
+        }
+
+        int i = q[level].front();
+        q[level].pop_front();
+
+        int run = remaining[i];
+
+        if (level < 2) {
+            run = min(run, quantum[level] - used[i]);
+        }
+
+        // New arrivals preempt lower-priority queues.
+        if (level > 0 && next < n) {
+            run = min(run, p[next].arrivalTime - time);
+        }
+
+        gantt.push_back({p[i].pid, time, time + run});
+
+        time += run;
+        remaining[i] -= run;
+        used[i] += run;
+
+        while (next < n && p[next].arrivalTime <= time) {
+            q[0].push_back(next);
+            next++;
+        }
+
+        if (remaining[i] == 0) {
+            p[i].completionTime = time;
+            completed++;
+        }
+        else if (level < 2 && used[i] == quantum[level]) {
+            used[i] = 0;
+            q[level + 1].push_back(i);
+        }
+        else {
+            q[level].push_front(i);
+        }
+    }
+}
+
+void displayResults(vector<Process>& p, vector<Slot>& gantt) {
+    double totalWT = 0;
+    double totalTAT = 0;
 
     cout << "\nGantt Chart:\n";
 
-    for (int i = 0; i < n; i++) {
-        if (currentTime < processes[i].arrivalTime) {
-            currentTime = processes[i].arrivalTime;
+    for (auto s : gantt) {
+        if (s.pid == 0) {
+            cout << "| Idle ";
+        } else {
+            cout << "| P" << s.pid << " ";
         }
-
-        cout << "| P" << processes[i].pid << " ";
-
-        currentTime += processes[i].burstTime;
-
-        processes[i].completionTime = currentTime;
-        processes[i].turnaroundTime =
-            processes[i].completionTime - processes[i].arrivalTime;
-
-        processes[i].waitingTime =
-            processes[i].turnaroundTime - processes[i].burstTime;
-
-        totalWaitingTime += processes[i].waitingTime;
-        totalTurnaroundTime += processes[i].turnaroundTime;
     }
 
     cout << "|\n";
 
-    currentTime = 0;
-    cout << "0";
-
-    for (int i = 0; i < n; i++) {
-        if (currentTime < processes[i].arrivalTime) {
-            currentTime = processes[i].arrivalTime;
-            cout << "    " << currentTime;
-        }
-
-        currentTime += processes[i].burstTime;
-        cout << "    " << currentTime;
+    for (auto s : gantt) {
+        cout << s.start << "     ";
     }
+
+    if (!gantt.empty()) {
+        cout << gantt.back().end;
+    }
+
+    sort(p.begin(), p.end(), [](Process a, Process b) {
+        return a.pid < b.pid;
+    });
 
     cout << "\n\nProcess\tAT\tBT\tCT\tTAT\tWT\n";
 
-    for (int i = 0; i < n; i++) {
-        cout << "P" << processes[i].pid << "\t"
-             << processes[i].arrivalTime << "\t"
-             << processes[i].burstTime << "\t"
-             << processes[i].completionTime << "\t"
-             << processes[i].turnaroundTime << "\t"
-             << processes[i].waitingTime << endl;
+    for (auto& x : p) {
+        x.turnaroundTime = x.completionTime - x.arrivalTime;
+        x.waitingTime = x.turnaroundTime - x.burstTime;
+
+        totalWT += x.waitingTime;
+        totalTAT += x.turnaroundTime;
+
+        cout << "P" << x.pid << "\t"
+             << x.arrivalTime << "\t"
+             << x.burstTime << "\t"
+             << x.completionTime << "\t"
+             << x.turnaroundTime << "\t"
+             << x.waitingTime << endl;
     }
 
     cout << "\nAverage Waiting Time: "
-         << (float)totalWaitingTime / n;
+         << totalWT / p.size();
 
     cout << "\nAverage Turnaround Time: "
-         << (float)totalTurnaroundTime / n << endl;
+         << totalTAT / p.size() << endl;
+}
+
+int main() {
+    int choice;
+
+    while (true) {
+        cout << "\nCPU Scheduling Simulator\n";
+        cout << "1. FCFS\n";
+        cout << "2. SJF Non-Preemptive\n";
+        cout << "3. MLFQ\n";
+        cout << "4. Exit\n";
+        cout << "Enter choice: ";
+
+        if (!(cin >> choice)) {
+            return 1;
+        }
+
+        if (choice == 4) {
+            break;
+        }
+
+        if (choice < 1 || choice > 3) {
+            cout << "Invalid choice!\n";
+            continue;
+        }
+
+        int n;
+
+        cout << "Enter number of processes: ";
+
+        if (!(cin >> n) || n <= 0) {
+            cout << "Invalid number of processes!\n";
+            return 1;
+        }
+
+        vector<Process> processes(n);
+        vector<Slot> gantt;
+
+        for (int i = 0; i < n; i++) {
+            processes[i].pid = i + 1;
+
+            cout << "\nEnter arrival time for Process "
+                 << i + 1 << ": ";
+
+            if (!(cin >> processes[i].arrivalTime)) {
+                return 1;
+            }
+
+            cout << "Enter burst time for Process "
+                 << i + 1 << ": ";
+
+            if (!(cin >> processes[i].burstTime)) {
+                return 1;
+            }
+
+            if (processes[i].arrivalTime < 0 ||
+                processes[i].burstTime <= 0) {
+                cout << "Invalid process details!\n";
+                return 1;
+            }
+        }
+
+        if (choice == 1) {
+            cout << "\nFCFS Scheduling Results\n";
+            fcfs(processes, gantt);
+        }
+        else if (choice == 2) {
+            cout << "\nSJF Scheduling Results\n";
+            sjf(processes, gantt);
+        }
+        else {
+            cout << "\nMLFQ Scheduling Results\n";
+            mlfq(processes, gantt);
+        }
+
+        displayResults(processes, gantt);
+    }
 
     return 0;
 }
