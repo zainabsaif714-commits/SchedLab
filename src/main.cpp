@@ -15,6 +15,8 @@ public:
     int responseTime;
 };
 
+#include "database.h"
+
 struct Slot {
     int pid;
     int start;
@@ -262,40 +264,85 @@ int main() {
             continue;
         }
 
-        int n;
+        int source;
 
-        cout << "Enter number of processes: ";
+        cout << "\n1. Enter new processes\n";
+        cout << "2. Load saved scenario\n";
+        cout << "Enter choice: ";
 
-        if (!(cin >> n) || n <= 0) {
-            cout << "Invalid number of processes!\n";
+        if (!(cin >> source)) {
             return 1;
         }
 
-        vector<Process> processes(n);
+        vector<Process> processes;
         vector<Slot> gantt;
 
-        for (int i = 0; i < n; i++) {
-            processes[i].pid = i + 1;
+        if (source == 2) {
+            string name;
+            cout << "Enter scenario name: ";
+            getline(cin >> ws, name);
+            processes = loadScenario(name);
 
-            cout << "\nEnter arrival time for Process "
-                 << i + 1 << ": ";
+            if (processes.empty()) {
+                cout << "Scenario not found!\n";
+                continue;
+            }
+        }
+        else if (source == 1) {
+            int n;
 
-            if (!(cin >> processes[i].arrivalTime)) {
+            cout << "Enter number of processes: ";
+
+            if (!(cin >> n) || n <= 0) {
+                cout << "Invalid number of processes!\n";
                 return 1;
             }
 
-            cout << "Enter burst time for Process "
-                 << i + 1 << ": ";
+            processes.resize(n);
 
-            if (!(cin >> processes[i].burstTime)) {
-                return 1;
+            for (int i = 0; i < n; i++) {
+                processes[i].pid = i + 1;
+
+                cout << "\nEnter arrival time for Process "
+                     << i + 1 << ": ";
+
+                if (!(cin >> processes[i].arrivalTime)) {
+                    return 1;
+                }
+
+                cout << "Enter burst time for Process "
+                     << i + 1 << ": ";
+
+                if (!(cin >> processes[i].burstTime)) {
+                    return 1;
+                }
+
+                if (processes[i].arrivalTime < 0 ||
+                    processes[i].burstTime <= 0) {
+                    cout << "Invalid process details!\n";
+                    return 1;
+                }
             }
 
-            if (processes[i].arrivalTime < 0 ||
-                processes[i].burstTime <= 0) {
-                cout << "Invalid process details!\n";
-                return 1;
+            char answer;
+            cout << "\nSave this scenario? (y/n): ";
+            cin >> answer;
+
+            if (answer == 'y' || answer == 'Y') {
+                string name;
+                cout << "Enter scenario name: ";
+                getline(cin >> ws, name);
+
+                if (saveScenario(name, processes)) {
+                    cout << "Scenario saved.\n";
+                } else {
+                    cout << "Could not save scenario.\n";
+                }
             }
+        }
+        else {
+            cout << "Invalid choice!\n";
+            continue;
         }
 
         if (choice == 1) {
