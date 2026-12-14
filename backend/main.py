@@ -38,10 +38,10 @@ def health():
 @app.post("/schedule")
 def schedule(request: ScheduleRequest):
 
-    if request.algorithm.upper() != "FCFS":
+    if request.algorithm.upper() not in ["FCFS", "SJF", "MLFQ"]:
         raise HTTPException(
             status_code=400,
-            detail="Currently, only FCFS is supported."
+            detail="Supported algorithms are FCFS, SJF and MLFQ."
         )
 
     project_dir = Path(__file__).resolve().parent.parent
