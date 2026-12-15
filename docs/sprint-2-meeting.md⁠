@@ -1,0 +1,48 @@
+# Sprint 2 Meeting Notes — SchedLab
+
+## 1. Meeting Details
+- **Project:** SchedLab – CPU Scheduling Simulator
+- **Meeting Date:** 14 December 2026
+- **Time:** 2:00 PM – 2:30 PM
+- **Duration:** 30 Minutes
+- **Meeting Type:** Sprint 2 Planning & Progress Sync
+- **Attendees:** Zainab Saif, Laaiba Qureshi, Mubashra Fatima, Kashmala Sajjad
+
+## 2. Meeting Agenda
+- Review Sprint 2 progress and current task statuses across the team.
+- Track Pull Request `#21` (`feat/api-validation`) and API Input Validation (`Issue #17`).
+- Align FastAPI backend integration and database persistence readiness.
+- Coordinate frontend error handling, testing, and release `v0.2` preparation.
+- Confirm Sprint 2 Scrum Master tracking, stand-up records, and project board updates.
+
+## 3. Discussion Points
+- **API Input Validation (`Issue #17` / PR `#21`):** Mubashra created `feat/api-validation`, implemented `backend/validation.py`, opened PR `#21`, and revised validation logic following Kashmala’s review feedback (latest commit awaiting final verification).
+- **Validation & Edge Cases:** Planned testing covers empty process lists, missing required fields, invalid data types, arrival/burst times, algorithm selection, and HTTP error responses.
+- **Backend & Database Integration:** Laaiba aligned FastAPI routing/schemas with validation rules and is integrating PR `#21` for clean HTTP `400`/`422` error responses; Kashmala is reviewing PR `#21` and working on database schema/persistence readiness.
+- **Frontend & Release Prep:** Zainab prepared input forms/payloads for the Sprint 2 API contract and will wire frontend error notifications, end-to-end testing, demo/retrospective notes, and `v0.2` documentation.
+- **Scrum Master & Workflow Tracking:** Sprint 2 milestone and member task assignments are set; remaining duties include linking the GitHub Project board, updating issue statuses, documenting stand-up meetings, and coordinating review, demo, retrospective, and release `v0.2`.
+
+## 4. Sprint 2 Focus & Responsibilities
+
+| Team Member | Focus Area / Issue | Key Sprint 2 Work & Next Steps |
+| :--- | :--- | :--- |
+| **Mubashra Fatima** | Scrum Master & API Input Validation (`Issue #17`) | Obtain final review/merge of PR `#21`; connect validation to FastAPI; test edge cases & HTTP errors; close `Issue #17`; link Project board, log stand-ups, and coordinate review/demo/retrospective/`v0.2`. |
+| **Laaiba Qureshi** | FastAPI Backend & Scheduling Integration | Integrate merged validation module (PR `#21`) into FastAPI pipeline; return clean HTTP `400`/`422` errors; confirm backend readiness. |
+| **Kashmala Sajjad** | PR Review, QA & Database Layer | Verify latest PR `#21` revision, approve & merge; confirm database readiness; verify invalid inputs are rejected before DB operations. |
+| **Zainab Saif** | Frontend Integration & Release Docs | Connect frontend error notifications to API error responses; join end-to-end testing; support demo, retrospective, and `v0.2` docs. |
+
+## 5. Decisions Made
+- PR `#21` (`feat/api-validation`) will be verified, approved, and merged before final integration sign-off.
+- Validation failures will return structured HTTP error responses (`400`/`422`) and block invalid data prior to database operations.
+- GitHub issues, pull requests, and the Project board will stay updated with current Sprint 2 statuses.
+- Stand-up meetings will be conducted and documented alongside sprint review, demo, and retrospective notes.
+
+## 6. Action Items
+- **Kashmala:** Complete final review and merge of PR `#21` and confirm database readiness.
+- **Laaiba:** Wire PR `#21` validation into FastAPI endpoints, verify HTTP `400`/`422` error payloads, and confirm backend readiness.
+- **Mubashra:** Connect validation module, run edge-case/HTTP error tests, close `Issue #17`, link/update Project board, and log stand-ups.
+- **Zainab:** Hook up frontend error display, run end-to-end validation checks, and prepare demo/retrospective/`v0.2` documentation.
+
+## 7. Next Meeting
+- **Date:** To be decided.
+- **Purpose:** Confirm backend and database readiness, complete final integration testing, and prepare Sprint 2 review, demo, retrospective, and release `v0.2`.
