@@ -1,0 +1,24 @@
+# Sprint 2 — Stand-Up Meeting 1
+
+- **Project:** SchedLab – CPU Scheduling Simulator
+- **Date:** 14 December 2026
+- **Scrum Master:** Mubashra Fatima
+- **Attendees:** Mubashra Fatima, Laaiba Qureshi, Kashmala Sajjad, Zainab Saif
+
+## Team Updates
+- **Mubashra Fatima:**
+  - *Completed:* Created `feat/api-validation` branch, implemented `backend/validation.py`, and opened PR `#21`.
+  - *Next:* Address review feedback and prepare validation test cases.
+  - *Blockers:* None.
+- **Laaiba Qureshi:**
+  - *Completed:* Set up core FastAPI routing structure.
+  - *Next:* Align endpoints with the input validation module.
+  - *Blockers:* Waiting for PR `#21` merge.
+- **Kashmala Sajjad:**
+  - *Completed:* Reviewed PR `#21` and shared validation feedback; started database schema alignment.
+  - *Next:* Verify revised validation commit and finalize DB persistence layer.
+  - *Blockers:* None.
+- **Zainab Saif:**
+  - *Completed:* Prepared frontend process input forms for Sprint 2 API format.
+  - *Next:* Connect frontend error messages once validation endpoints are ready.
+  - *Blockers:* Waiting for backend validation integration.
