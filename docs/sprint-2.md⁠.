@@ -1,0 +1,41 @@
+1. Mubashra Fatima — Scrum Master & API Input Validation (Issue #17)
+Completed Technical Work
+Created feature branch feat/api-validation from the main development branch.
+Implemented backend/validation.py and committed the initial input validation and error-handling logic.
+Opened Pull Request #21 for peer code review.
+Revised the validation logic based on Kashmala Sajjad’s review feedback (latest commit awaiting final verification).
+Remaining Technical Work
+Obtain Kashmala Sajjad’s final review, approval, and merge of Pull Request #21.
+Connect the validation module to the FastAPI backend endpoints.
+Execute edge-case testing for empty process lists, missing required fields, invalid data types, arrival/burst times, and scheduling algorithm selection.
+Verify HTTP status codes and structured error responses, and resolve any integration issues.
+Mark Issue #17 as Done and close it after successful end-to-end testing.
+Scrum Master Duties (Completed & Remaining)
+Completed: Created the Sprint 2 milestone, assigned tasks to all four team members (Mubashra, Laaiba, Kashmala, and Zainab), and designated the Scrum Master role in the milestone.
+Remaining: Link the GitHub Project board and update issue statuses across the sprint.
+Remaining: Conduct and document two stand-up meetings and verify existing meeting records.
+Remaining: Monitor team velocity, coordinate pull request reviews, oversee backend/database integration, and lead Sprint 2 review, demo, retrospective, and release v0.2.
+2. Laaiba Qureshi — FastAPI Backend & Core Scheduling Integration
+Completed Work
+Set up core FastAPI routing structure and endpoint handlers for CPU scheduling requests.
+Aligned request/response schemas with the validation rules defined in backend/validation.py.
+Remaining Work
+Integrate the merged validation module (PR #21) directly into the FastAPI request pipeline.
+Ensure proper exception handling so validation failures return clean HTTP 400/422 error payloads.
+Confirm backend readiness with Mubashra and Kashmala prior to final integration and system testing.
+3. Kashmala Sajjad — Code Review, Database Layer & QA Verification
+Completed Work
+Conducted initial code review of Pull Request #21 (feat/api-validation) and provided actionable feedback on validation edge cases.
+Worked on database schema alignment and persistence handling for simulation records.
+Remaining Work
+Verify Mubashra’s latest revision commit on Pull Request #21, grant final approval, and merge the branch.
+Confirm database readiness to resolve the current integration dependency.
+Assist in integration testing and verify that invalid inputs are rejected before database operations occur.
+4. Zainab Saif — Frontend Integration, Testing Support & Release Documentation
+Completed Work
+Prepared frontend input forms and request payloads to match the Sprint 2 API contract.
+Tracked Sprint 2 deliverables and user-facing error message requirements.
+Remaining Work
+Connect frontend error notifications to display HTTP error responses returned by the validated FastAPI backend.
+Participate in end-to-end validation testing (empty inputs, invalid burst/arrival times, and algorithm selection).
+Support Sprint 2 demo preparation, retrospective notes, and release v0.2 documentation.
