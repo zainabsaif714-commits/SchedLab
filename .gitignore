@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Compiled C++ files
+schedlab
+schedlab_api
+
+# Database files
+*.db
+src/main_backup.cpp
