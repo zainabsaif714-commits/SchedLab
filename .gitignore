@@ -10,3 +10,6 @@ schedlab_api
 # Database files
 *.db
 src/main_backup.cpp
+
+# Environment variables (passwords)
+.env
