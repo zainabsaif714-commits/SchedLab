@@ -114,7 +114,7 @@ def schedule(request: ScheduleRequest):
     except json.JSONDecodeError:
         raise HTTPException(
             status_code=500,
-            detail="Invalid JSON received from C++ program."
+            detail="Invalid JSON received from C++ program.")
 
 @app.post("/scenarios", status_code=201)
 def create_scenario(request: ScenarioCreate):
