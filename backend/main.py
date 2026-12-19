@@ -26,6 +26,19 @@ app = FastAPI(
     version="0.2.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://127.0.0.1:8080",
+        "http://localhost:8080"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 class ProcessInput(BaseModel):
     pid: int = Field(gt=0)
@@ -61,7 +74,6 @@ def health():
 
 @app.post("/schedule")
 def schedule(request: ScheduleRequest):
-
     if request.algorithm.upper() not in ["FCFS", "SJF", "MLFQ"]:
         raise HTTPException(
             status_code=400,
@@ -164,5 +176,4 @@ def get_scenario(scenario_id: int):
     if scenario is None:
         raise HTTPException(status_code=404, detail="Scenario not found.")
     return scenario
-            
-        )
+
