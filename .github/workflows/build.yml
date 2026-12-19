@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/fcfs-process-input
+      - feat/process-safety
   pull_request:
     branches:
       - main
@@ -17,5 +18,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Valgrind
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y valgrind
+
       - name: Build SchedLab
         run: make clean && make
+
+      - name: Run repeated process safety tests
+        run: make process-safety-test
+
+      - name: Run Valgrind memory check
+        run: make valgrind-check
