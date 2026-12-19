@@ -1,4 +1,6 @@
+```python
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pathlib import Path
 import subprocess
@@ -20,12 +22,14 @@ except ImportError:
         get_scenario_by_id,
     )
 
+
 app = FastAPI(
     title="SchedLab API",
     description="CPU Scheduling Simulator Backend",
     version="0.2.0"
 )
 
+# CORS Configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -57,7 +61,7 @@ class ScenarioCreate(BaseModel):
     algorithm: str
     time_quantum: Optional[int] = Field(default=None, gt=0)
     processes: list[ProcessInput] = Field(min_length=1, max_length=100)
-    
+
 
 @app.get("/")
 def home():
@@ -126,11 +130,14 @@ def schedule(request: ScheduleRequest):
     except json.JSONDecodeError:
         raise HTTPException(
             status_code=500,
-            detail="Invalid JSON received from C++ program.")
+            detail="Invalid JSON received from C++ program."
+        )
+
 
 @app.post("/scenarios", status_code=201)
 def create_scenario(request: ScenarioCreate):
     algorithm = request.algorithm.upper()
+
     if algorithm not in ["FCFS", "SJF", "MLFQ"]:
         raise HTTPException(
             status_code=400,
@@ -152,28 +159,48 @@ def create_scenario(request: ScenarioCreate):
                 for p in request.processes
             ],
         )
+
     except pg_errors.ForeignKeyViolation:
-        raise HTTPException(status_code=404, detail="User not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="User not found."
+        )
+
     except psycopg2.Error:
-        raise HTTPException(status_code=500, detail="Database error.")
+        raise HTTPException(
+            status_code=500,
+            detail="Database error."
+        )
 
 
 @app.get("/scenarios/user/{user_id}")
 def list_user_scenarios(user_id: int):
     try:
         return get_scenarios_by_user(user_id)
+
     except psycopg2.Error:
-        raise HTTPException(status_code=500, detail="Database error.")
+        raise HTTPException(
+            status_code=500,
+            detail="Database error."
+        )
 
 
 @app.get("/scenarios/{scenario_id}")
 def get_scenario(scenario_id: int):
     try:
         scenario = get_scenario_by_id(scenario_id)
+
     except psycopg2.Error:
-        raise HTTPException(status_code=500, detail="Database error.")
+        raise HTTPException(
+            status_code=500,
+            detail="Database error."
+        )
 
     if scenario is None:
-        raise HTTPException(status_code=404, detail="Scenario not found.")
-    return scenario
+        raise HTTPException(
+            status_code=404,
+            detail="Scenario not found."
+        )
 
+    return scenario
+```
