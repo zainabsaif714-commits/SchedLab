@@ -201,22 +201,6 @@ function backStep() {
     }
 }
 
-function displayMetrics(data) {
-    const averages = data.averages;
-
-    if (!averages) {
-        metrics.textContent = "Scheduling metrics are unavailable.";
-        return;
-    }
-
-    metrics.innerHTML = `
-        <h3>Scheduling Metrics</h3>
-        <p>Algorithm: ${data.algorithm}</p>
-        <p>Average Waiting Time: ${averages.waiting_time}</p>
-        <p>Average Turnaround Time: ${averages.turnaround_time}</p>
-        <p>Average Response Time: ${averages.response_time}</p>
-    `;
-}
 
 function countContextSwitches(blocks) {
     const real = blocks.filter(b => b.pid !== 0).map(b => b.pid);
