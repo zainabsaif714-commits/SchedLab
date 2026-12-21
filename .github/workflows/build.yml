@@ -28,6 +28,7 @@ jobs:
 
       - name: Install Valgrind
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/*mssql*.list /etc/apt/sources.list.d/*vscode*.list
           sudo apt-get update
           sudo apt-get install -y valgrind
 
