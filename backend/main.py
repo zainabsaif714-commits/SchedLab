@@ -208,7 +208,6 @@ def get_scenario(scenario_id: int):
         )
 
     return scenario
- feat/share-link
 
 
 @app.post("/scenarios/{scenario_id}/share")
