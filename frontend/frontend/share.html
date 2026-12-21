@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SchedLab - Shared Scenario</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .table-wrap { overflow-x: auto; }
+        #processTable { border-collapse: collapse; width: 100%; max-width: 480px; }
+        #processTable th, #processTable td {
+            border: 1px solid #999;
+            padding: 6px 10px;
+            text-align: center;
+        }
+        #shareStatus { margin: 16px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>SchedLab CPU Scheduler</h1>
+        <h2>Shared Scenario (read-only)</h2>
+
+        <div id="shareStatus">Loading scenario...</div>
+
+        <div id="shareContent" hidden>
+            <h3 id="scenarioName"></h3>
+            <p>Algorithm: <span id="scenarioAlgorithm"></span></p>
+
+            <h3>Processes</h3>
+            <div class="table-wrap">
+                <table id="processTable">
+                    <thead>
+                        <tr><th>PID</th><th>Arrival</th><th>Burst</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <h3>Gantt Chart</h3>
+            <div id="ganttChart"></div>
+
+            <div id="metrics"></div>
+        </div>
+
+        <p><a href="index.html">Open SchedLab</a></p>
+    </div>
+
+    <script src="share.js"></script>
+</body>
+</html>

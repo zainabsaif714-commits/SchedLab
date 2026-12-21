@@ -278,3 +278,67 @@ nextBtn.addEventListener("click", nextStep);
 backBtn.addEventListener("click", backStep);
 
 resetChart();
+
+const shareBtn = document.getElementById("shareBtn");
+const copyLinkBtn = document.getElementById("copyLinkBtn");
+const shareLink = document.getElementById("shareLink");
+const shareMessage = document.getElementById("shareMessage");
+const shareScenarioId = document.getElementById("shareScenarioId");
+
+function showShareMessage(text, color) {
+    shareMessage.textContent = text;
+    shareMessage.style.color = color;
+}
+
+async function createShareLink() {
+    const id = Number(shareScenarioId.value);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        showShareMessage("Enter a valid scenario ID.", "red");
+        return;
+    }
+
+    shareBtn.disabled = true;
+    showShareMessage("Creating link...", "");
+
+    try {
+        const response = await fetch(`${API_URL}/scenarios/${id}/share`, {
+            method: "POST"
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Could not create the link.");
+        }
+
+        const base = window.location.href.replace(/[^/]*$/, "");
+        shareLink.value = `${base}share.html?id=${data.share_id}`;
+        shareLink.hidden = false;
+        copyLinkBtn.hidden = false;
+        showShareMessage("Share link created.", "green");
+    } catch (error) {
+        shareLink.hidden = true;
+        copyLinkBtn.hidden = true;
+
+        if (error instanceof TypeError) {
+            showShareMessage("Could not reach the server.", "red");
+        } else {
+            showShareMessage(error.message, "red");
+        }
+    } finally {
+        shareBtn.disabled = false;
+    }
+}
+
+async function copyShareLink() {
+    try {
+        await navigator.clipboard.writeText(shareLink.value);
+        showShareMessage("Link copied.", "green");
+    } catch {
+        shareLink.select();
+        showShareMessage("Press Ctrl+C to copy the link.", "");
+    }
+}
+
+shareBtn.addEventListener("click", createShareLink);
+copyLinkBtn.addEventListener("click", copyShareLink);

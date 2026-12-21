@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -14,12 +13,18 @@ try:
         save_scenario,
         get_scenarios_by_user,
         get_scenario_by_id,
+
+    create_share_id,
+get_scenario_by_share_id,
     )
 except ImportError:
     from db.scenario_repository import (
         save_scenario,
         get_scenarios_by_user,
         get_scenario_by_id,
+
+    create_share_id,
+get_scenario_by_share_id,
     )
 
 
@@ -201,5 +206,29 @@ def get_scenario(scenario_id: int):
             status_code=404,
             detail="Scenario not found."
         )
+
+    return scenario
+@app.post("/scenarios/{scenario_id}/share")
+def share_scenario(scenario_id: int):
+    try:
+        share_id = create_share_id(scenario_id)
+    except psycopg2.Error:
+        raise HTTPException(status_code=500, detail="Database error.")
+
+    if share_id is None:
+        raise HTTPException(status_code=404, detail="Scenario not found.")
+
+    return {"share_id": share_id}
+
+
+@app.get("/share/{share_id}")
+def view_shared_scenario(share_id: str):
+    try:
+        scenario = get_scenario_by_share_id(share_id)
+    except psycopg2.Error:
+        raise HTTPException(status_code=500, detail="Database error.")
+
+    if scenario is None:
+        raise HTTPException(status_code=404, detail="Share link not found.")
 
     return scenario
