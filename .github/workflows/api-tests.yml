@@ -1,11 +1,12 @@
 
+
 name: API Validation Tests
 
 on:
   push:
     branches:
-      - feat/api-tests
       - main
+      - test/sprint3-ci
   pull_request:
     branches:
       - main
@@ -27,7 +28,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: python -m pip install fastapi pytest
+        run: python -m pip install fastapi pytest httpx psycopg2-binary python-dotenv
 
-      - name: Run validation tests
-      run: python -m pytest tests/ -v
+      - name: Run tests
+        run: python -m pytest tests/ -v
