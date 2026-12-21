@@ -208,8 +208,6 @@ def get_scenario(scenario_id: int):
         )
 
     return scenario
-
-
 @app.post("/scenarios/{scenario_id}/share")
 def share_scenario(scenario_id: int):
     try:
@@ -234,5 +232,3 @@ def view_shared_scenario(share_id: str):
         raise HTTPException(status_code=404, detail="Share link not found.")
 
     return scenario
-
- main
