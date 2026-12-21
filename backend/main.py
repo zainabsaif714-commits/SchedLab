@@ -1,3 +1,7 @@
+ feat/share-link
+  
+
+ main
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -208,7 +212,8 @@ def get_scenario(scenario_id: int):
         )
 
     return scenario
-```
+ feat/share-link
+
 
 @app.post("/scenarios/{scenario_id}/share")
 def share_scenario(scenario_id: int):
@@ -234,3 +239,5 @@ def view_shared_scenario(share_id: str):
         raise HTTPException(status_code=404, detail="Share link not found.")
 
     return scenario
+
+ main

@@ -34,7 +34,7 @@ function resetChart() {
 
     backBtn.disabled = true;
     nextBtn.disabled = true;
-    metrics.innerHTML = "";
+  etrics.textContent = "Run a simulation to see metrics.";
 }
 
 function getProcesses() {
@@ -201,21 +201,76 @@ function backStep() {
     }
 }
 
-function displayMetrics(data) {
-    const averages = data.averages;
 
-    if (!averages) {
+function countContextSwitches(blocks) {
+    const real = blocks.filter(b => b.pid !== 0).map(b => b.pid);
+    let count = 0;
+
+    for (let i = 1; i < real.length; i++) {
+        if (real[i] !== real[i - 1]) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+function displayMetrics(data) {
+    metrics.innerHTML = "";
+
+    if (!data.averages || !Array.isArray(data.processes) || data.processes.length === 0) {
         metrics.textContent = "Scheduling metrics are unavailable.";
         return;
     }
 
-    metrics.innerHTML = `
-        <h3>Scheduling Metrics</h3>
-        <p>Algorithm: ${data.algorithm}</p>
-        <p>Average Waiting Time: ${averages.waiting_time}</p>
-        <p>Average Turnaround Time: ${averages.turnaround_time}</p>
-        <p>Average Response Time: ${averages.response_time}</p>
-    `;
+    const title = document.createElement("h3");
+    title.textContent = `Scheduling Metrics (${data.algorithm})`;
+    metrics.appendChild(title);
+
+    const wrap = document.createElement("div");
+    wrap.style.overflowX = "auto";
+
+    const table = document.createElement("table");
+    table.style.borderCollapse = "collapse";
+    table.style.width = "100%";
+
+    function addRow(values, tag) {
+        const row = document.createElement("tr");
+
+        values.forEach(value => {
+            const cell = document.createElement(tag);
+            cell.textContent = value;
+            cell.style.border = "1px solid #999";
+            cell.style.padding = "6px 10px";
+            cell.style.textAlign = "center";
+            row.appendChild(cell);
+        });
+
+        table.appendChild(row);
+    }
+
+    addRow(["Process", "Waiting Time", "Turnaround Time", "Response Time"], "th");
+
+    data.processes.forEach(p => {
+        addRow([`P${p.pid}`, p.waiting_time, p.turnaround_time, p.response_time], "td");
+    });
+
+    const avg = data.averages;
+    addRow([
+        "Average",
+        Number(avg.waiting_time).toFixed(2),
+        Number(avg.turnaround_time).toFixed(2),
+        Number(avg.response_time).toFixed(2)
+    ], "th");
+
+    wrap.appendChild(table);
+    metrics.appendChild(wrap);
+
+    const switches = document.createElement("p");
+    switches.textContent =
+        `Total Context Switches: ${countContextSwitches(data.gantt_chart || [])}`;
+    switches.style.fontWeight = "bold";
+    metrics.appendChild(switches);
 }
 
 runBtn.addEventListener("click", runSimulation);
