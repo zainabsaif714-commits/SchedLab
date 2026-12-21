@@ -1,11 +1,11 @@
+
 name: SchedLab CI
 
 on:
   push:
     branches:
       - main
-      - feat/fcfs-process-input
-      - feat/process-safety
+      - test/sprint3-ci
   pull_request:
     branches:
       - main
@@ -18,16 +18,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: python -m pip install fastapi pytest httpx psycopg2-binary python-dotenv
+
       - name: Install Valgrind
         run: |
           sudo apt-get update
           sudo apt-get install -y valgrind
 
-      - name: Build SchedLab
+      - name: Build C++ project
         run: make clean && make
 
-      - name: Run repeated process safety tests
+      - name: Run C++ process safety tests
         run: make process-safety-test
 
-      - name: Run Valgrind memory check
+      - name: Run Python tests
+        run: python -m pytest tests/ -v
+
+      - name: Check memory errors
         run: make valgrind-check
+
