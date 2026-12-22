@@ -83,10 +83,10 @@ def health():
 
 @app.post("/schedule")
 def schedule(request: ScheduleRequest):
-    if request.algorithm.upper() not in ["FCFS", "SJF", "MLFQ"]:
+    if request.algorithm.upper() not in ["FCFS", "SJF", "PRIORITY", "RR", "MLFQ"]:
         raise HTTPException(
             status_code=400,
-            detail="Supported algorithms are FCFS, SJF and MLFQ."
+            detail="Supported algorithms are FCFS, SJF, Priority, RR and MLFQ."
         )
 
     project_dir = Path(__file__).resolve().parent.parent
@@ -143,10 +143,10 @@ def schedule(request: ScheduleRequest):
 def create_scenario(request: ScenarioCreate):
     algorithm = request.algorithm.upper()
 
-    if algorithm not in ["FCFS", "SJF", "MLFQ"]:
+    if algorithm not in ["FCFS", "SJF", "PRIORITY", "RR", "MLFQ"]:
         raise HTTPException(
             status_code=400,
-            detail="Supported algorithms are FCFS, SJF and MLFQ."
+            detail="Supported algorithms are FCFS, SJF, Priority, RR and MLFQ."
         )
 
     try:
