@@ -34,7 +34,7 @@ function resetChart() {
 
     backBtn.disabled = true;
     nextBtn.disabled = true;
-  etrics.textContent = "Run a simulation to see metrics.";
+  metrics.textContent = "Run a simulation to see metrics.";
 }
 
 function getProcesses() {
