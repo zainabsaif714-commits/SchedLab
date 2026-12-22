@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pathlib import Path
 import subprocess
@@ -12,18 +13,39 @@ try:
         save_scenario,
         get_scenarios_by_user,
         get_scenario_by_id,
+
+    create_share_id,
+get_scenario_by_share_id,
     )
 except ImportError:
     from db.scenario_repository import (
         save_scenario,
         get_scenarios_by_user,
         get_scenario_by_id,
+
+    create_share_id,
+get_scenario_by_share_id,
     )
+
 
 app = FastAPI(
     title="SchedLab API",
     description="CPU Scheduling Simulator Backend",
     version="0.2.0"
+)
+
+# CORS Configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "http://127.0.0.1:8080",
+        "http://localhost:8080"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -44,7 +66,7 @@ class ScenarioCreate(BaseModel):
     algorithm: str
     time_quantum: Optional[int] = Field(default=None, gt=0)
     processes: list[ProcessInput] = Field(min_length=1, max_length=100)
-    
+
 
 @app.get("/")
 def home():
@@ -61,11 +83,10 @@ def health():
 
 @app.post("/schedule")
 def schedule(request: ScheduleRequest):
-
-    if request.algorithm.upper() not in ["FCFS", "SJF", "MLFQ"]:
+    if request.algorithm.upper() not in ["FCFS", "SJF", "PRIORITY", "RR", "MLFQ"]:
         raise HTTPException(
             status_code=400,
-            detail="Supported algorithms are FCFS, SJF and MLFQ."
+            detail="Supported algorithms are FCFS, SJF, Priority, RR and MLFQ."
         )
 
     project_dir = Path(__file__).resolve().parent.parent
@@ -114,15 +135,18 @@ def schedule(request: ScheduleRequest):
     except json.JSONDecodeError:
         raise HTTPException(
             status_code=500,
-            detail="Invalid JSON received from C++ program.")
+            detail="Invalid JSON received from C++ program."
+        )
+
 
 @app.post("/scenarios", status_code=201)
 def create_scenario(request: ScenarioCreate):
     algorithm = request.algorithm.upper()
-    if algorithm not in ["FCFS", "SJF", "MLFQ"]:
+
+    if algorithm not in ["FCFS", "SJF", "PRIORITY", "RR", "MLFQ"]:
         raise HTTPException(
             status_code=400,
-            detail="Supported algorithms are FCFS, SJF and MLFQ."
+            detail="Supported algorithms are FCFS, SJF, Priority, RR and MLFQ."
         )
 
     try:
@@ -140,29 +164,71 @@ def create_scenario(request: ScenarioCreate):
                 for p in request.processes
             ],
         )
+
     except pg_errors.ForeignKeyViolation:
-        raise HTTPException(status_code=404, detail="User not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="User not found."
+        )
+
     except psycopg2.Error:
-        raise HTTPException(status_code=500, detail="Database error.")
+        raise HTTPException(
+            status_code=500,
+            detail="Database error."
+        )
 
 
 @app.get("/scenarios/user/{user_id}")
 def list_user_scenarios(user_id: int):
     try:
         return get_scenarios_by_user(user_id)
+
     except psycopg2.Error:
-        raise HTTPException(status_code=500, detail="Database error.")
+        raise HTTPException(
+            status_code=500,
+            detail="Database error."
+        )
 
 
 @app.get("/scenarios/{scenario_id}")
 def get_scenario(scenario_id: int):
     try:
         scenario = get_scenario_by_id(scenario_id)
+
+    except psycopg2.Error:
+        raise HTTPException(
+            status_code=500,
+            detail="Database error."
+        )
+
+    if scenario is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Scenario not found."
+        )
+
+    return scenario
+@app.post("/scenarios/{scenario_id}/share")
+def share_scenario(scenario_id: int):
+    try:
+        share_id = create_share_id(scenario_id)
+    except psycopg2.Error:
+        raise HTTPException(status_code=500, detail="Database error.")
+
+    if share_id is None:
+        raise HTTPException(status_code=404, detail="Scenario not found.")
+
+    return {"share_id": share_id}
+
+
+@app.get("/share/{share_id}")
+def view_shared_scenario(share_id: str):
+    try:
+        scenario = get_scenario_by_share_id(share_id)
     except psycopg2.Error:
         raise HTTPException(status_code=500, detail="Database error.")
 
     if scenario is None:
-        raise HTTPException(status_code=404, detail="Scenario not found.")
+        raise HTTPException(status_code=404, detail="Share link not found.")
+
     return scenario
-            
-        )

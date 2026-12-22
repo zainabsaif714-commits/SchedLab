@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.env
+*.db
+schedlab
+schedlab_api
+process_safety
+main_backup.cpp
+api_main_backup.cpp
