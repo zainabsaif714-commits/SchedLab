@@ -375,3 +375,20 @@ copyLinkBtn.addEventListener("click", copyShareLink);
     }
   };
 })();
+
+(function mountSchedLabExtras() {
+  if (document.getElementById("schedlab-extras")) return;
+  const host = document.createElement("section");
+  host.id = "schedlab-extras";
+  host.innerHTML = `
+    <div id="comparison-section">
+      <h2>Side-by-Side Algorithm Comparison</h2>
+      <p>Component: src/components/AlgorithmComparison.jsx</p>
+    </div>
+    <div id="scenario-builder-section">
+      <h2>Scenario Builder</h2>
+      <p>Component: src/components/ScenarioBuilder.jsx</p>
+    </div>
+  `;
+  (document.querySelector("main") || document.body).appendChild(host);
+})();
