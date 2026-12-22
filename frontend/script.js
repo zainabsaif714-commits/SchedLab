@@ -342,3 +342,36 @@ async function copyShareLink() {
 
 shareBtn.addEventListener("click", createShareLink);
 copyLinkBtn.addEventListener("click", copyShareLink);
+
+// Issue #30: quantum picker + loading state
+(function () {
+  const algo = document.getElementById("algorithm");
+  const box = document.getElementById("quantumBox");
+  const runBtn = document.getElementById("runBtn");
+  function toggleQuantum() {
+    box.hidden = !["RR", "MLFQ"].includes(algo.value);
+  }
+  algo.addEventListener("change", toggleQuantum);
+  toggleQuantum();
+  const origFetch = window.fetch;
+  window.fetch = async function (url, opts) {
+    const isRun = opts && typeof opts.body === "string" && opts.body.includes('"algorithm"');
+    if (isRun) {
+      try {
+        const body = JSON.parse(opts.body);
+        if (!box.hidden) body.time_quantum = parseInt(document.getElementById("quantum").value, 10);
+        opts.body = JSON.stringify(body);
+      } catch (e) {}
+      runBtn.disabled = true;
+      runBtn.textContent = "Running...";
+    }
+    try {
+      return await origFetch(url, opts);
+    } finally {
+      if (isRun) {
+        runBtn.disabled = false;
+        runBtn.textContent = "Run Simulation";
+      }
+    }
+  };
+})();
