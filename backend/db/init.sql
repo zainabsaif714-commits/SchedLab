@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS scenarios (
     algorithm VARCHAR(30) NOT NULL
         CHECK (algorithm IN ('FCFS', 'SJF', 'MLFQ')),
     time_quantum INTEGER,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    share_id VARCHAR(32) UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS processes (
