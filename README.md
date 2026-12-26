@@ -37,9 +37,19 @@ SchedLab is an Operating Systems Lab semester project designed to help students 
 
 ## System Architecture
 
-Frontend → FastAPI Backend → C++ Scheduling Core
+```mermaid
+flowchart TD
+    A[User] --> B[Frontend - HTML CSS JavaScript]
+    B --> C[FastAPI Backend]
+    C --> D[C++ Scheduling Core]
+    C --> E[(PostgreSQL Database)]
+    D --> C
+    C --> B
+    F[Docker Compose] -.-> B
+    F -.-> C
+    F -.-> E
+```
 
-FastAPI Backend → PostgreSQL Database
 
 ## Local Setup
 
