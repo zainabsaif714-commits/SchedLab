@@ -95,3 +95,19 @@ Operating Systems Lab – V10
 
 ## Conclusion
 SchedLab provides an interactive approach to learning CPU scheduling concepts and understanding the performance differences between scheduling algorithms.
+## Scheduling Algorithms
+
+- **FCFS:** Executes processes in their arrival order.
+- **SJF:** Selects the process with the shortest burst time.
+- **SRTF:** Executes the process with the shortest remaining time.
+- **Priority Scheduling:** Executes processes according to priority.
+- **Round Robin:** Allocates a fixed time quantum to each process.
+- **MLFQ:** Uses multiple queues with different priority levels and time quantums.
+
+## Performance Metrics
+
+- Turnaround Time = Completion Time - Arrival Time
+- Waiting Time = Turnaround Time - Burst Time
+- Response Time = First Execution Time - Arrival Time
+
+Measured performance results will be added after final testing.
