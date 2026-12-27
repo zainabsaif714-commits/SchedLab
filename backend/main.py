@@ -13,12 +13,18 @@ try:
         save_scenario,
         get_scenarios_by_user,
         get_scenario_by_id,
+
+    create_share_id,
+get_scenario_by_share_id,
     )
 except ImportError:
     from db.scenario_repository import (
         save_scenario,
         get_scenarios_by_user,
         get_scenario_by_id,
+
+    create_share_id,
+get_scenario_by_share_id,
     )
 
 
@@ -34,7 +40,11 @@ app.add_middleware(
     allow_origins=[
         "http://127.0.0.1:5500",
         "http://localhost:5500",
+feat/animated-gantt-chart
         "https://schedlab-frontend.onrender.com",
+        "http://127.0.0.1:8080",
+        "http://localhost:8080"
+ main
     ],
     allow_credentials=False,
     allow_methods=["*"],
@@ -76,11 +86,10 @@ def health():
 
 @app.post("/schedule")
 def schedule(request: ScheduleRequest):
-
-    if request.algorithm.upper() not in ["FCFS", "SJF", "MLFQ"]:
+    if request.algorithm.upper() not in ["FCFS", "SJF", "PRIORITY", "RR", "MLFQ"]:
         raise HTTPException(
             status_code=400,
-            detail="Supported algorithms are FCFS, SJF and MLFQ."
+            detail="Supported algorithms are FCFS, SJF, Priority, RR and MLFQ."
         )
 
     project_dir = Path(__file__).resolve().parent.parent
@@ -137,10 +146,10 @@ def schedule(request: ScheduleRequest):
 def create_scenario(request: ScenarioCreate):
     algorithm = request.algorithm.upper()
 
-    if algorithm not in ["FCFS", "SJF", "MLFQ"]:
+    if algorithm not in ["FCFS", "SJF", "PRIORITY", "RR", "MLFQ"]:
         raise HTTPException(
             status_code=400,
-            detail="Supported algorithms are FCFS, SJF and MLFQ."
+            detail="Supported algorithms are FCFS, SJF, Priority, RR and MLFQ."
         )
 
     try:
@@ -200,5 +209,29 @@ def get_scenario(scenario_id: int):
             status_code=404,
             detail="Scenario not found."
         )
+
+    return scenario
+@app.post("/scenarios/{scenario_id}/share")
+def share_scenario(scenario_id: int):
+    try:
+        share_id = create_share_id(scenario_id)
+    except psycopg2.Error:
+        raise HTTPException(status_code=500, detail="Database error.")
+
+    if share_id is None:
+        raise HTTPException(status_code=404, detail="Scenario not found.")
+
+    return {"share_id": share_id}
+
+
+@app.get("/share/{share_id}")
+def view_shared_scenario(share_id: str):
+    try:
+        scenario = get_scenario_by_share_id(share_id)
+    except psycopg2.Error:
+        raise HTTPException(status_code=500, detail="Database error.")
+
+    if scenario is None:
+        raise HTTPException(status_code=404, detail="Share link not found.")
 
     return scenario

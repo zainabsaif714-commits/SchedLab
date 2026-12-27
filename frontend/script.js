@@ -34,7 +34,7 @@ function resetChart() {
 
     backBtn.disabled = true;
     nextBtn.disabled = true;
-    metrics.innerHTML = "";
+  metrics.textContent = "Run a simulation to see metrics.";
 }
 
 function getProcesses() {
@@ -201,21 +201,76 @@ function backStep() {
     }
 }
 
-function displayMetrics(data) {
-    const averages = data.averages;
 
-    if (!averages) {
+function countContextSwitches(blocks) {
+    const real = blocks.filter(b => b.pid !== 0).map(b => b.pid);
+    let count = 0;
+
+    for (let i = 1; i < real.length; i++) {
+        if (real[i] !== real[i - 1]) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+function displayMetrics(data) {
+    metrics.innerHTML = "";
+
+    if (!data.averages || !Array.isArray(data.processes) || data.processes.length === 0) {
         metrics.textContent = "Scheduling metrics are unavailable.";
         return;
     }
 
-    metrics.innerHTML = `
-        <h3>Scheduling Metrics</h3>
-        <p>Algorithm: ${data.algorithm}</p>
-        <p>Average Waiting Time: ${averages.waiting_time}</p>
-        <p>Average Turnaround Time: ${averages.turnaround_time}</p>
-        <p>Average Response Time: ${averages.response_time}</p>
-    `;
+    const title = document.createElement("h3");
+    title.textContent = `Scheduling Metrics (${data.algorithm})`;
+    metrics.appendChild(title);
+
+    const wrap = document.createElement("div");
+    wrap.style.overflowX = "auto";
+
+    const table = document.createElement("table");
+    table.style.borderCollapse = "collapse";
+    table.style.width = "100%";
+
+    function addRow(values, tag) {
+        const row = document.createElement("tr");
+
+        values.forEach(value => {
+            const cell = document.createElement(tag);
+            cell.textContent = value;
+            cell.style.border = "1px solid #999";
+            cell.style.padding = "6px 10px";
+            cell.style.textAlign = "center";
+            row.appendChild(cell);
+        });
+
+        table.appendChild(row);
+    }
+
+    addRow(["Process", "Waiting Time", "Turnaround Time", "Response Time"], "th");
+
+    data.processes.forEach(p => {
+        addRow([`P${p.pid}`, p.waiting_time, p.turnaround_time, p.response_time], "td");
+    });
+
+    const avg = data.averages;
+    addRow([
+        "Average",
+        Number(avg.waiting_time).toFixed(2),
+        Number(avg.turnaround_time).toFixed(2),
+        Number(avg.response_time).toFixed(2)
+    ], "th");
+
+    wrap.appendChild(table);
+    metrics.appendChild(wrap);
+
+    const switches = document.createElement("p");
+    switches.textContent =
+        `Total Context Switches: ${countContextSwitches(data.gantt_chart || [])}`;
+    switches.style.fontWeight = "bold";
+    metrics.appendChild(switches);
 }
 
 runBtn.addEventListener("click", runSimulation);
@@ -223,3 +278,117 @@ nextBtn.addEventListener("click", nextStep);
 backBtn.addEventListener("click", backStep);
 
 resetChart();
+
+const shareBtn = document.getElementById("shareBtn");
+const copyLinkBtn = document.getElementById("copyLinkBtn");
+const shareLink = document.getElementById("shareLink");
+const shareMessage = document.getElementById("shareMessage");
+const shareScenarioId = document.getElementById("shareScenarioId");
+
+function showShareMessage(text, color) {
+    shareMessage.textContent = text;
+    shareMessage.style.color = color;
+}
+
+async function createShareLink() {
+    const id = Number(shareScenarioId.value);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        showShareMessage("Enter a valid scenario ID.", "red");
+        return;
+    }
+
+    shareBtn.disabled = true;
+    showShareMessage("Creating link...", "");
+
+    try {
+        const response = await fetch(`${API_URL}/scenarios/${id}/share`, {
+            method: "POST"
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Could not create the link.");
+        }
+
+        const base = window.location.href.replace(/[^/]*$/, "");
+        shareLink.value = `${base}share.html?id=${data.share_id}`;
+        shareLink.hidden = false;
+        copyLinkBtn.hidden = false;
+        showShareMessage("Share link created.", "green");
+    } catch (error) {
+        shareLink.hidden = true;
+        copyLinkBtn.hidden = true;
+
+        if (error instanceof TypeError) {
+            showShareMessage("Could not reach the server.", "red");
+        } else {
+            showShareMessage(error.message, "red");
+        }
+    } finally {
+        shareBtn.disabled = false;
+    }
+}
+
+async function copyShareLink() {
+    try {
+        await navigator.clipboard.writeText(shareLink.value);
+        showShareMessage("Link copied.", "green");
+    } catch {
+        shareLink.select();
+        showShareMessage("Press Ctrl+C to copy the link.", "");
+    }
+}
+
+shareBtn.addEventListener("click", createShareLink);
+copyLinkBtn.addEventListener("click", copyShareLink);
+
+// Issue #30: quantum picker + loading state
+(function () {
+  const algo = document.getElementById("algorithm");
+  const box = document.getElementById("quantumBox");
+  const runBtn = document.getElementById("runBtn");
+  function toggleQuantum() {
+    box.hidden = !["RR", "MLFQ"].includes(algo.value);
+  }
+  algo.addEventListener("change", toggleQuantum);
+  toggleQuantum();
+  const origFetch = window.fetch;
+  window.fetch = async function (url, opts) {
+    const isRun = opts && typeof opts.body === "string" && opts.body.includes('"algorithm"');
+    if (isRun) {
+      try {
+        const body = JSON.parse(opts.body);
+        if (!box.hidden) body.time_quantum = parseInt(document.getElementById("quantum").value, 10);
+        opts.body = JSON.stringify(body);
+      } catch (e) {}
+      runBtn.disabled = true;
+      runBtn.textContent = "Running...";
+    }
+    try {
+      return await origFetch(url, opts);
+    } finally {
+      if (isRun) {
+        runBtn.disabled = false;
+        runBtn.textContent = "Run Simulation";
+      }
+    }
+  };
+})();
+
+(function mountSchedLabExtras() {
+  if (document.getElementById("schedlab-extras")) return;
+  const host = document.createElement("section");
+  host.id = "schedlab-extras";
+  host.innerHTML = `
+    <div id="comparison-section">
+      <h2>Side-by-Side Algorithm Comparison</h2>
+      <p>Component: src/components/AlgorithmComparison.jsx</p>
+    </div>
+    <div id="scenario-builder-section">
+      <h2>Scenario Builder</h2>
+      <p>Component: src/components/ScenarioBuilder.jsx</p>
+    </div>
+  `;
+  (document.querySelector("main") || document.body).appendChild(host);
+})();
