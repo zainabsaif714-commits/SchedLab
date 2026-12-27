@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://schedlab-backend.onrender.com";
 
 const algorithmInput = document.getElementById("algorithm");
 const processesInput = document.getElementById("processes");

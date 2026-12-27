@@ -13,18 +13,16 @@ try:
         save_scenario,
         get_scenarios_by_user,
         get_scenario_by_id,
-
-    create_share_id,
-get_scenario_by_share_id,
+        create_share_id,
+        get_scenario_by_share_id,
     )
 except ImportError:
     from db.scenario_repository import (
         save_scenario,
         get_scenarios_by_user,
         get_scenario_by_id,
-
-    create_share_id,
-get_scenario_by_share_id,
+        create_share_id,
+        get_scenario_by_share_id,
     )
 
 
@@ -34,12 +32,13 @@ app = FastAPI(
     version="0.2.0"
 )
 
-# CORS Configuration
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://127.0.0.1:5500",
         "http://localhost:5500",
+        "https://schedlab-frontend.onrender.com",
         "http://127.0.0.1:8080",
         "http://localhost:8080"
     ],
@@ -208,15 +207,23 @@ def get_scenario(scenario_id: int):
         )
 
     return scenario
+
+
 @app.post("/scenarios/{scenario_id}/share")
 def share_scenario(scenario_id: int):
     try:
         share_id = create_share_id(scenario_id)
     except psycopg2.Error:
-        raise HTTPException(status_code=500, detail="Database error.")
+        raise HTTPException(
+            status_code=500,
+            detail="Database error."
+        )
 
     if share_id is None:
-        raise HTTPException(status_code=404, detail="Scenario not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Scenario not found."
+        )
 
     return {"share_id": share_id}
 
@@ -226,9 +233,15 @@ def view_shared_scenario(share_id: str):
     try:
         scenario = get_scenario_by_share_id(share_id)
     except psycopg2.Error:
-        raise HTTPException(status_code=500, detail="Database error.")
+        raise HTTPException(
+            status_code=500,
+            detail="Database error."
+        )
 
     if scenario is None:
-        raise HTTPException(status_code=404, detail="Share link not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Share link not found."
+        )
 
     return scenario
