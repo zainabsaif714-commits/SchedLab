@@ -4,10 +4,9 @@ from .database import get_connection
 
 
 def save_scenario(user_id, name, algorithm, processes, time_quantum=None):
-    """Save a scenario and its processes in one transaction."""
     conn = get_connection()
     try:
-        with conn:  # commits on success, rolls back on error
+        with conn:
             with conn.cursor(cursor_factory=RealDictCursor) as cur:
                 cur.execute(
                     """INSERT INTO scenarios (user_id, name, algorithm, time_quantum)
@@ -58,6 +57,7 @@ def get_scenario_by_id(scenario_id):
             return scenario
     finally:
         conn.close()
+
 
 def create_share_id(scenario_id):
     """Give a scenario a random share code, or return the one it already has."""
