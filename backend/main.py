@@ -52,10 +52,12 @@ class ProcessInput(BaseModel):
     pid: int = Field(gt=0)
     arrival_time: int = Field(ge=0)
     burst_time: int = Field(gt=0)
+    priority: int = Field(default=0, ge=0)
 
 
 class ScheduleRequest(BaseModel):
     algorithm: str
+    time_quantum: int | None = Field(default=None, gt=0)
     processes: list[ProcessInput] = Field(min_length=1, max_length=100)
 
 
@@ -106,6 +108,11 @@ def schedule(request: ScheduleRequest):
             f"{process.arrival_time} "
             f"{process.burst_time}\n"
         )
+
+    if request.algorithm.upper() == "RR":
+        input_data += f"{request.time_quantum or 2}\n"
+    if request.algorithm.upper() == "PRIORITY":
+        input_data += " ".join(str(x.priority) for x in request.processes) + "\n"
 
     try:
         result = subprocess.run(

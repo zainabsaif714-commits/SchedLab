@@ -161,6 +161,63 @@ void mlfq(vector<Process>& p, vector<Slot>& gantt) {
     }
 }
 
+void runRR(vector<Process>& p, vector<Slot>& gantt, int quantum) {
+    int n = p.size(), time = 0, done = 0, next = 0;
+    vector<int> order(n), left(n);
+    for (int i = 0; i < n; i++) { order[i] = i; left[i] = p[i].burstTime; }
+    stable_sort(order.begin(), order.end(), [&](int x, int y) { return p[x].arrivalTime < p[y].arrivalTime; });
+    deque<int> ready;
+    auto arrive = [&]() {
+        while (next < n && p[order[next]].arrivalTime <= time) ready.push_back(order[next++]);
+    };
+    while (done < n) {
+        arrive();
+        if (ready.empty()) {
+            int start = p[order[next]].arrivalTime;
+            gantt.push_back({0, time, start});
+            time = start;
+            continue;
+        }
+        int i = ready.front();
+        ready.pop_front();
+        int run = min(quantum, left[i]);
+        if (!gantt.empty() && gantt.back().pid == p[i].pid) gantt.back().end += run;
+        else gantt.push_back({p[i].pid, time, time + run});
+        time += run;
+        left[i] -= run;
+        arrive();
+        if (left[i] > 0) ready.push_back(i);
+        else { p[i].completionTime = time; done++; }
+    }
+}
+
+void runPriority(vector<Process>& p, vector<Slot>& gantt, const vector<int>& pr) {
+    int n = p.size(), time = 0;
+    vector<bool> finished(n, false);
+    for (int done = 0; done < n;) {
+        int best = -1, next = -1;
+        for (int i = 0; i < n; i++) {
+            if (finished[i]) continue;
+            if (p[i].arrivalTime > time) {
+                if (next == -1 || p[i].arrivalTime < next) next = p[i].arrivalTime;
+            } else if (best == -1 || pr[i] < pr[best] ||
+                       (pr[i] == pr[best] && p[i].arrivalTime < p[best].arrivalTime)) {
+                best = i;
+            }
+        }
+        if (best == -1) {
+            gantt.push_back({0, time, next});
+            time = next;
+            continue;
+        }
+        gantt.push_back({p[best].pid, time, time + p[best].burstTime});
+        time += p[best].burstTime;
+        p[best].completionTime = time;
+        finished[best] = true;
+        done++;
+    }
+}
+
 int main() {
     string algorithm;
     int n;
@@ -200,6 +257,16 @@ int main() {
         fcfs(processes, gantt);
     else if (algorithm == "SJF")
         sjf(processes, gantt);
+    else if (algorithm == "RR") {
+        int quantum = 2;
+        if (!(cin >> quantum) || quantum <= 0) quantum = 2;
+        runRR(processes, gantt, quantum);
+    }
+    else if (algorithm == "PRIORITY") {
+        vector<int> pr(processes.size(), 0);
+        for (auto& value : pr) if (!(cin >> value)) value = 0;
+        runPriority(processes, gantt, pr);
+    }
     else if (algorithm == "MLFQ")
         mlfq(processes, gantt);
     else {
