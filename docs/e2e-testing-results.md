@@ -10,6 +10,5 @@
 | Valgrind | 0 errors, no leaks |
 | Manual frontend testing | Pending |
 
-## Known bug (open)
-RR and Priority pass API validation, but the C++ engine (src/api_main.cpp) returns "Unsupported algorithm".
-src/round_robin.cop also has a wrong file extension.
+## Bug fixed
+RR and Priority returned "Unsupported algorithm". Both are now in the C++ engine.
