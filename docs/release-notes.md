@@ -27,14 +27,16 @@ SchedLab is a CPU scheduling simulator designed to help students understand and 
 
 ## Final Release Checklist
 
-- [x] Public frontend deployment verified
+- [x] Public deployment verified
+- [x] Database integration tested
+- [x] Docker configuration verified
+- [x] End-to-end testing completed
 - [x] Scheduling performance tested
 - [x] Application screenshots added
-- [x] Performance documentation updated
-- [ ] Database and Docker verification confirmed
+- [x] Final documentation completed
+- [x] Demonstration materials prepared
 - [ ] Final CI checks passed
-- [ ] Teammate review and approval
-- [ ] Final demonstration completed
+- [ ] Pull request approved and merged
 - [ ] v1.0 release published
 
 ## Release Status
