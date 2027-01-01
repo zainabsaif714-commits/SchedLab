@@ -156,3 +156,10 @@ FCFS achieved a lower average turnaround time than Round Robin.
 ### Testing Conclusion
 
 Both workloads were successfully executed on the deployed application. The results demonstrate the trade-off between response time, turnaround time and context switching in CPU scheduling.
+## Application Screenshots
+
+<img width="1160" height="1514" alt="k5" src="https://github.com/user-attachments/assets/990c9f0c-5137-4daf-9ea1-ab861721b975" />
+<img width="1126" height="1526" alt="k4" src="https://github.com/user-attachments/assets/b1406fbf-ba02-45e6-bdcb-83f644f6c9d6" />
+<img width="1166" height="1536" alt="k3" src="https://github.com/user-attachments/assets/1a4b3a45-4006-41dd-92d4-1a1559a00fa4" />
+<img width="1148" height="1526" alt="k2" src="https://github.com/user-attachments/assets/bb6f563e-7d3e-4026-b37b-d35057353d69" />
+<img width="1332" height="1520" alt="k1" src="https://github.com/user-attachments/assets/366a12fb-eb24-4cf4-8faa-702a515f9aea" />
