@@ -110,4 +110,49 @@ SchedLab provides an interactive approach to learning CPU scheduling concepts an
 - Waiting Time = Turnaround Time - Burst Time
 - Response Time = First Execution Time - Arrival Time
 
-Measured performance results will be added after final testing.
+
+## Public Deployment
+
+- Frontend: https://schedlab-frontend.onrender.com
+- Backend: https://schedlab-backend.onrender.com
+
+## Verified Performance Results
+
+Performance testing was conducted on the publicly deployed SchedLab application using FCFS and Round Robin (Time Quantum = 2).
+
+### Workload 1
+
+Process inputs (PID, Arrival Time, Burst Time):
+
+- P1: 1, 0, 8
+- P2: 2, 0, 2
+- P3: 3, 0, 2
+
+| Metric | FCFS | Round Robin |
+|---|---:|---:|
+| Average Waiting Time | 6.00 | 3.33 |
+| Average Turnaround Time | 10.00 | 7.33 |
+| Average Response Time | 6.00 | 2.00 |
+| Context Switches | 2 | 3 |
+
+Round Robin reduced the average response time by 66.67% compared to FCFS.
+
+### Workload 2
+
+Process inputs (PID, Arrival Time, Burst Time):
+
+- P1: 1, 0, 4
+- P2: 2, 0, 4
+
+| Metric | FCFS | Round Robin |
+|---|---:|---:|
+| Average Waiting Time | 2.00 | 3.00 |
+| Average Turnaround Time | 6.00 | 7.00 |
+| Average Response Time | 2.00 | 1.00 |
+| Context Switches | 1 | 3 |
+
+FCFS achieved a lower average turnaround time than Round Robin.
+
+### Testing Conclusion
+
+Both workloads were successfully executed on the deployed application. The results demonstrate the trade-off between response time, turnaround time and context switching in CPU scheduling.
