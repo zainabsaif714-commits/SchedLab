@@ -1,39 +1,42 @@
-# Sprint 4 – Review and Retrospective
+# Sprint 4 Review and Retrospective
 
 ## Scrum Master
 Kashmala Sajjad
 
-## Sprint Review
-- Sprint Goal: Final deployment, testing and release.
-- Completed Issues: Pending verification.
-- Incomplete Issues: Pending verification.
-- Completed Story Points: Pending calculation.
-- CI Status: Pending final verification.
-- Public Deployment URL: Pending.
-- Release Version: v1.0 planned.
+## Sprint Goal
 
-## Sprint Retrospective
+Complete public deployment, final testing, project documentation and preparation for the official SchedLab v1.0 release.
 
-### What Went Well?
-To be discussed with team members.
+## Sprint Accomplishments
 
-### What Could Be Improved?
-To be discussed with team members.
+- Public deployment successfully completed.
+- Database integration and Docker configuration verified.
+- Integration and end-to-end testing completed.
+- FCFS and Round Robin performance results verified.
+- README and release notes finalized.
+- Application screenshots and architecture documented.
+- Final demonstration materials prepared.
 
-### Challenges and Blockers
-To be recorded during the final review.
+## Team Contributions
 
-### Lessons Learned
-To be recorded after sprint completion.
+- Zainab Saif: Public deployment and production configuration.
+- Laaiba Qureshi: Integration and database testing.
+- Mubashra Fatima: End-to-end testing and bug fixes.
+- Kashmala Sajjad: Scrum management, final documentation and release preparation.
 
-## Final Checklist
-- [ ] All assigned tasks verified
-- [ ] Pull requests reviewed and merged
-- [ ] CI checks passed
-- [ ] Final demonstration rehearsed
-- [ ] Documentation completed
-- [ ] v1.0 released
-- [ ] Sprint milestone closed
+## What Went Well
 
-## Sprint Status
-In Progress
+- Successful deployment of the application.
+- Effective distribution of responsibilities.
+- Accurate scheduling results.
+- Completion of assigned development and testing tasks.
+
+## Areas for Improvement
+
+- Earlier completion of documentation.
+- Better coordination of final reviews.
+- More time for final release preparation.
+
+## Conclusion
+
+The team successfully completed the assigned Sprint 4 development, deployment, testing and documentation activities. SchedLab is prepared for its official v1.0 release.
